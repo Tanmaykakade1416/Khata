@@ -87,37 +87,31 @@ const TransactionForm = ({ onSubmit, editingTransaction, onCancelEdit }) => {
 
   const handleParse = async () => {
     setIsParsing(true);
-    const currentDate = new Date().toISOString().split("T")[0];
-    const response = await transactionAPI.parse({
-      description: parseText,
-      currentDate,
-    });
-
-    if (response.data.success) {
-      setFormData({
-        type:
-          response.data.data.type !== null
-            ? response.data.data.type
-            : formData.type,
-        amount:
-          response.data.data.amount !== null
-            ? response.data.data.amount
-            : formData.amount,
-        category:
-          response.data.data.category !== null
-            ? response.data.data.category
-            : formData.category,
+    try {
+      const currentDate = new Date().toISOString().split("T")[0];
+      const response = await transactionAPI.parse({
         description: parseText,
-        date:
-          response.data.data.date !== null
-            ? response.data.data.date
-            : formData.date,
+        currentDate,
       });
-    } else {
-      toast.error(response.data.message);
-    }
 
-    setIsParsing(false);
+      if (response.data.success) {
+        const parsed = response.data.data;
+        setFormData({
+          type: parsed.type !== null ? parsed.type : formData.type,
+          amount: parsed.amount !== null ? parsed.amount : formData.amount,
+          category:
+            parsed.category !== null ? parsed.category : formData.category,
+          description: parseText,
+          date: parsed.date !== null ? parsed.date : formData.date,
+        });
+      } else {
+        toast.error(response.data.message);
+      }
+    } catch (error) {
+      toast.error("Could not reach the server, please try again");
+    } finally {
+      setIsParsing(false);
+    }
   };
 
   const categories =
@@ -146,9 +140,10 @@ const TransactionForm = ({ onSubmit, editingTransaction, onCancelEdit }) => {
             <button
               type="button"
               onClick={handleParse}
-              className="px-4 py-2 bg-indigo-600 text-white rounded-lg font-semibold hover:bg-indigo-700 transition-colors"
+              disabled={isParsing}
+              className="px-4 py-2 bg-indigo-600 text-white rounded-lg font-semibold hover:bg-indigo-700 transition-colors disabled:opacity-50"
             >
-              Parse
+              {isParsing ? "Parsing..." : "Parse"}
             </button>
           </div>
         )}
