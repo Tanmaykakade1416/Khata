@@ -1,60 +1,78 @@
-# 💰 Khata - Personal Finance Manager
+# 💰 Khata: Personal Finance Manager
 
-A full-stack web application for tracking income, expenses, and visualizing your financial data.
+A full-stack web app for tracking income and expenses, with spending analytics and two AI-assisted features for faster entry.
 
-## 🚀 Live Demo
+**Live demo:** https://khata-iota.vercel.app
+> The backend runs on a free tier, so the first load can take 30-50 seconds while it wakes up.
 
-**Try it here:** [https://khata-iota.vercel.app](https://khata-iota.vercel.app/)
+## Features
+- JWT authentication: register and login, passwords hashed with bcrypt
+- Each user can only access their own transactions (protected routes, ownership checks on update and delete)
+- Add, edit, and delete income and expense transactions
+- Dashboard with total income, total expenses, and net balance
+- Analytics charts: spending by category and monthly income vs expenses (last 6 months)
+- **Auto-categorization:** leave the category blank and the Groq LLM picks one from the description
+- **Quick Add:** type something like "spent 200 on lunch yesterday" and the form is pre-filled for you to review before saving
+- Responsive layout for mobile and desktop
 
-> Note: First load may take 30-50 seconds (free tier backend wakes from sleep)
+## Tech stack
+- **Frontend:** React, Tailwind CSS, Recharts, Axios
+- **Backend:** Node.js, Express, Mongoose, express-validator
+- **Database:** MongoDB Atlas
+- **Auth:** JWT, bcryptjs
+- **AI:** Groq API
+- **Deployment:** Vercel (frontend), Render (backend)
 
----
+## API endpoints
+| Method | Endpoint | Auth | Description |
+|---|---|---|---|
+| POST | `/api/auth/register` | No | Create an account |
+| POST | `/api/auth/login` | No | Log in, returns a JWT |
+| GET | `/api/transactions` | Yes | List the user's transactions |
+| POST | `/api/transactions` | Yes | Create a transaction |
+| PUT | `/api/transactions/:id` | Yes | Update a transaction |
+| DELETE | `/api/transactions/:id` | Yes | Delete a transaction |
+| GET | `/api/transactions/summary` | Yes | Total income, expenses, balance |
+| POST | `/api/transactions/parse` | Yes | Parse a sentence into transaction fields |
 
-## ✨ Features
+## Run locally
+You need Node.js and npm, a MongoDB connection string (for example from MongoDB Atlas), and a Groq API key.
 
-- 🔐 **Secure Authentication** - JWT-based login/register with encrypted passwords
-- 💸 **Transaction Management** - Add, edit, delete income and expenses
-- 📊 **Visual Analytics** - Pie charts and bar graphs for spending insights
-- 📱 **Responsive Design** - Works seamlessly on mobile and desktop
-- 🎯 **Category-based Tracking** - Organize transactions by categories
-- 💰 **Real-time Summary** - Instant overview of income, expenses, and balance
+```bash
+git clone https://github.com/Tanmaykakade1416/Khata.git
+cd Khata
 
----
+# install dependencies
+npm install
+npm install --prefix backend
+npm install --prefix frontend
 
-## 🛠️ Built With
+# create backend/.env (copy backend/.env.example and fill in your values)
 
-**Frontend:** React, Tailwind CSS, Recharts  
-**Backend:** Node.js, Express, MongoDB  
-**Auth:** JWT, bcrypt  
-**Deployed on:** Vercel (Frontend) + Render (Backend)
+# start backend and frontend together
+npm run dev
+```
+The frontend runs on http://localhost:3000 and the backend on http://localhost:5000.
 
----
+### Environment variables (`backend/.env`)
+| Variable | Purpose |
+|---|---|
+| `MONGODB_URI` | MongoDB connection string |
+| `JWT_SECRET` | Secret used to sign JWTs |
+| `GROQ_API_KEY` | Groq API key for the AI features |
+| `PORT` | Backend port (default 5000) |
+| `CLIENT_URL` | Frontend URL allowed by CORS (default http://localhost:3000) |
 
-## 📸 Screenshots
+The frontend reads an optional `REACT_APP_API_URL` (default `http://localhost:5000/api`).
 
-### Dashboard
-<img width="900" height="605" alt="image" src="https://github.com/user-attachments/assets/090e799c-aaa5-4ca9-8712-0c193ddc345b" />
+## Planned improvements
+- Compute the summary with a MongoDB aggregation instead of in application code
+- Rate limiting on login
+- Pagination and a date-range filter for transactions
+- Automatic logout when the token expires
 
+## Author
+Tanmay Kakade
 
-### Analytics
-<img width="1398" height="503" alt="image" src="https://github.com/user-attachments/assets/c2e2b431-df29-48d7-b0ae-0502933d3e0d" />
-
-
----
-
-## 👤 Author
-
-**Your Name**  - Tanmay Kakade 
-
-[![GitHub](https://img.shields.io/badge/GitHub-Profile-black?logo=github)](https://github.com/Tanmaykakade1416)
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-Connect-blue?logo=linkedin)](https://www.linkedin.com/in/tanmay-kakade-817a972b9/)
-
----
-
-## 📝 Note
-
-This is a portfolio project demonstrating full-stack development skills with modern web technologies.
-
----
 
 ⭐ **Star this repo if you like it!**
